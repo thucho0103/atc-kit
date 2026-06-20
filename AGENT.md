@@ -63,7 +63,9 @@ from a `.env` file automatically. Required variables:
 |---|---|
 | GitHub | `GITHUB_TOKEN` |
 | GitLab | `GITLAB_TOKEN`, optional `GITLAB_URL` (default `https://gitlab.com`) |
-| Jira | `JIRA_SERVER_URL`, `JIRA_USER_EMAIL`, `JIRA_API_TOKEN`, optional `JIRA_API_VERSION` (default `2`) |
+| Jira | `JIRA_SERVER_URL`, `JIRA_USER_EMAIL`, `JIRA_API_TOKEN`, optional `JIRA_PERSONAL_ACCESS_TOKEN` (takes precedence over email+token), optional `JIRA_API_VERSION` (default `2`) |
+
+For Jira, **prefer `JIRA_PERSONAL_ACCESS_TOKEN`** over the email+token pair when possible: it carries expiry, scoped permissions, and an audit trail. Set either `JIRA_PERSONAL_ACCESS_TOKEN` alone, or `JIRA_USER_EMAIL` + `JIRA_API_TOKEN` — never both. If both are set, PAT wins.
 
 Before calling any `atc` command, verify the relevant env vars are set
 (typically by inspecting `.env` or asking the user to confirm).
@@ -291,7 +293,7 @@ The exit code is always `1`. Reasons you will encounter:
 
 | Reason | Cause | Recovery |
 |---|---|---|
-| `<TOKEN> is not set` | env var missing | ask user to populate `.env` |
+| `<TOKEN> is not set` | env var missing | ask user to populate `.env` (for Jira, `JIRA_PERSONAL_ACCESS_TOKEN` is a valid substitute for `JIRA_USER_EMAIL` + `JIRA_API_TOKEN`) |
 | `repo not found or not accessible: <repo>` | bad path, no access, or no token | check path and token scope |
 | `PR/MR already exists for <src> → <tgt>` | open PR/MR with same branches | fetch existing one or use different target |
 | `branch not found: <src> or <tgt>` | branch doesn't exist or no access | verify branches; push if local |
@@ -302,9 +304,8 @@ The exit code is always `1`. Reasons you will encounter:
 | `project not found or no create permission: <proj>` | wrong key or missing permission | verify key, ask admin for rights |
 | `mapping file not found: <path>` | bad `--mapping-file` path | check path |
 | `mapping file is not valid JSON: <msg>` | malformed JSON | fix the file |
-| `could not extract project key from: <value>` | bad `--url-or-key` | pass `PROJ` or full browse URL |
+| `jira auth failed: <msg>` | wrong email/token/PAT/URL | verify Jira credentials; try switching between PAT and email+token pair |
 | `invalid JIRA_API_VERSION '<v>'; allowed: ['2','3','latest']` | bad env var | set to one of the allowed values |
-| `jira auth failed: <msg>` | wrong email/token/URL | verify Jira credentials |
 | `github API error: <msg>` / `gitlab API error: <msg>` | any other upstream error | read msg, may indicate rate limit, permission, or transient failure |
 
 **Rule:** parse stderr, extract the message after `Error: `. If the

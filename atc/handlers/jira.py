@@ -12,18 +12,23 @@ from jira import JIRA, JIRAError
 from jira.resources import Issue
 
 from ..adf import adf_to_markdown
-from ..config import fail, get_jira_api_version, get_jira_email, get_jira_server, get_jira_token
+from ..config import fail, get_jira_api_version, get_jira_email, get_jira_pat, get_jira_server, get_jira_token
 
 
 # --- Client ----------------------------------------------------------------
 
 def _client() -> JIRA:
+    pat = get_jira_pat()
+    kwargs: Dict[str, Any] = {
+        "server": get_jira_server(),
+        "rest_api_version": get_jira_api_version(),
+    }
+    if pat:
+        kwargs["token_auth"] = pat
+    else:
+        kwargs["basic_auth"] = (get_jira_email(), get_jira_token())
     try:
-        return JIRA(
-            server=get_jira_server(),
-            basic_auth=(get_jira_email(), get_jira_token()),
-            rest_api_version=get_jira_api_version(),
-        )
+        return JIRA(**kwargs)
     except JIRAError as e:
         fail(f"jira auth failed: {e.text or e}")
 

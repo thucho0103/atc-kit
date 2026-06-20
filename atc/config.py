@@ -137,17 +137,31 @@ def get_jira_server() -> str:
     return url.rstrip("/")
 
 
+def get_jira_pat() -> Optional[str]:
+    """Return the Jira Personal Access Token, or None if not set.
+
+    When set, takes precedence over the email + API token pair. See
+    https://id.atlassian.com/manage-profile/security/api-tokens.
+    """
+    pat = os.environ.get("JIRA_PERSONAL_ACCESS_TOKEN")
+    return pat.strip() if pat and pat.strip() else None
+
+
 def get_jira_email() -> str:
+    if get_jira_pat():
+        return ""  # unused when PAT auth is in play
     email = os.environ.get("JIRA_USER_EMAIL")
     if not email:
-        fail("JIRA_USER_EMAIL is not set")
+        fail("JIRA_USER_EMAIL is not set (or set JIRA_PERSONAL_ACCESS_TOKEN)")
     return email  # type: ignore[return-value]
 
 
 def get_jira_token() -> str:
+    if get_jira_pat():
+        return ""  # unused when PAT auth is in play
     token = os.environ.get("JIRA_API_TOKEN")
     if not token:
-        fail("JIRA_API_TOKEN is not set")
+        fail("JIRA_API_TOKEN is not set (or set JIRA_PERSONAL_ACCESS_TOKEN)")
     return token  # type: ignore[return-value]
 
 

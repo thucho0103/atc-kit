@@ -32,7 +32,8 @@ package) on startup via `python-dotenv`. To skip auto-load, set
 | `GITLAB_URL` | `gitlab` | Defaults to `https://gitlab.com` |
 | `JIRA_SERVER_URL` | `jira` | e.g. `https://x.atlassian.net` |
 | `JIRA_USER_EMAIL` | `jira` | Account email |
-| `JIRA_API_TOKEN` | `jira` | API token (Atlassian account → Security → API tokens) |
+| `JIRA_API_TOKEN` | `jira` | API token (Atlassian account → Security → API tokens). Ignored if `JIRA_PERSONAL_ACCESS_TOKEN` is set. |
+| `JIRA_PERSONAL_ACCESS_TOKEN` | `jira` | Personal Access Token (Atlassian → Security → API tokens → "Create token"). When set, takes precedence over `JIRA_USER_EMAIL` + `JIRA_API_TOKEN`. |
 | `JIRA_API_VERSION` | `jira` | `2` (default, Cloud) \| `3` \| `latest` (DC). Accepts `v2` etc. |
 
 ### Jira API version

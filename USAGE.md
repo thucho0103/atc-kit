@@ -72,8 +72,9 @@ first-run hint when no `.env` is found, set `ATC_QUIET=1`.
 | GitLab | `GITLAB_URL` | Defaults to `https://gitlab.com` |
 | Jira | `JIRA_SERVER_URL` | e.g. `https://acme.atlassian.net` (no trailing slash) |
 | Jira | `JIRA_USER_EMAIL` | Account email |
-| Jira | `JIRA_API_TOKEN` | Atlassian API token |
-| Jira | `JIRA_API_VERSION` | `2` (default) \| `3` \| `latest` |
+| Jira | `JIRA_API_TOKEN` | Atlassian API token (ignored if `JIRA_PERSONAL_ACCESS_TOKEN` is set) |
+| Jira | `JIRA_PERSONAL_ACCESS_TOKEN` | Personal Access Token (newer Cloud option). When set, takes precedence over `JIRA_USER_EMAIL` + `JIRA_API_TOKEN`. Issued from id.atlassian.com → Security → API tokens → "Create token". |
+| Jira | `JIRA_API_VERSION` | `2` (default, Cloud) \| `3` \| `latest` |
 
 Setting up tokens:
 
@@ -82,7 +83,23 @@ cp .env.example .env
 $EDITOR .env
 # or, for a one-off run:
 GITHUB_TOKEN=ghp_... python -m atc github list-prs --repo owner/name
-```
+
+### Jira auth: PAT vs. email + API token
+
+Jira supports two authentication paths. Pick one — don't set both:
+
+- **Personal Access Token (recommended).** Set `JIRA_PERSONAL_ACCESS_TOKEN`
+  to the token created at id.atlassian.com → Security → API tokens →
+  "Create token". Skip `JIRA_USER_EMAIL` and `JIRA_API_TOKEN`. PATs carry
+  an explicit expiry (up to 365 days) and an audit trail.
+
+- **Email + API token (legacy Basic Auth).** Set `JIRA_USER_EMAIL` and
+  `JIRA_API_TOKEN` (the legacy API token from the same Security page).
+  This is HTTP Basic Auth: `Authorization: Basic base64(email:token)`.
+
+If `JIRA_PERSONAL_ACCESS_TOKEN` is non-empty, it wins and the email +
+token pair is ignored. Both paths use the same REST endpoints; only the
+auth header differs.
 
 ## Output contract
 
@@ -513,13 +530,15 @@ Build flags:
 |---|---|---|---|
 | `GITHUB_TOKEN` | auth | — (required) | GitHub PAT |
 | `GITLAB_TOKEN` | auth | — (required) | GitLab PAT |
-| `GITLAB_URL` | auth | `https://gitlab.com` | Self-hosted GitLab URL |
-| `JIRA_SERVER_URL` | auth | — (required) | e.g. `https://acme.atlassian.net` |
-| `JIRA_USER_EMAIL` | auth | — (required) | Atlassian account email |
-| `JIRA_API_TOKEN` | auth | — (required) | API token from id.atlassian.com |
+| `JIRA_SERVER_URL` | auth | — (required¹) | e.g. `https://acme.atlassian.net` |
+| `JIRA_USER_EMAIL` | auth | — (required¹) | Atlassian account email |
+| `JIRA_API_TOKEN` | auth | — (required¹) | API token from id.atlassian.com |
+| `JIRA_PERSONAL_ACCESS_TOKEN` | auth | unset | Personal Access Token; when set, takes precedence over the email + token pair |
 | `JIRA_API_VERSION` | auth | `2` | `2` \| `3` \| `latest`; `v2` etc. accepted |
 | `ATC_NO_DOTENV` | runtime | unset | `1`/`true`/`yes`/`on` to skip `.env` loading |
 | `ATC_QUIET` | runtime | unset | `1`/`true`/`yes`/`on` to suppress the first-run hint |
+
+¹ Not required when `JIRA_PERSONAL_ACCESS_TOKEN` is set (PAT alone authenticates).
 
 All `ATC_*` variables are also accepted in the form `ATC_<NAME>` for
 consistency with the auth variables; lowercase and surrounding

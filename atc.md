@@ -9,7 +9,9 @@ Mục tiêu của bộ CLI này là làm "cánh tay nối dài" cho một AI Age
 - Xác thực (Auth): Đọc thông tin cấu hình từ biến môi trường (Environment Variables):
   - GITHUB_TOKEN
   - GITLAB_TOKEN, GITLAB_URL (mặc định là https://gitlab.com)
-  - JIRA_SERVER_URL, JIRA_USER_EMAIL, JIRA_API_TOKEN (Personal API Key)
+  - JIRA_SERVER_URL, JIRA_USER_EMAIL, JIRA_API_TOKEN (Atlassian API token — Basic Auth)
+  - JIRA_PERSONAL_ACCESS_TOKEN (tuỳ chọn: PAT mới, lấn át email + API token nếu được set)
+  - JIRA_API_VERSION (tuỳ chọn: `2` mặc định — Cloud canonical — | `3` | `latest` cho DC)
 
 ### 2. Cấu trúc câu lệnh CLI mong muốn:
 
